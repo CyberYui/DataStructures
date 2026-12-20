@@ -69,45 +69,27 @@ void ReadGraph(GraphList* graphList)
 /* 返回值:无													*/
 /* 创建日期:2019-6-3						Author:Cyber Kaka	*/
 /****************************************************************/
-void WriteGraph(GraphList* graphList)
+void WriteGraph(GraphList *graphList)
 {
-	int i = 0;
-	GraphListNode *tempNode = NULL;	//申请临时结点用于数据传输
+	int i = 0;	//用于循环体的计数器
+	GraphListNode *tempNode = NULL;	//指向当前邻接表结点的临时指针
 
-	tempNode = (GraphListNode *)malloc(sizeof(GraphListNode));
-	tempNode->next = NULL;
-	tempNode->weight = 0;
-	tempNode->nodeno = 0;
-
-	printf("图的结构如下:\n");
-	while (i < graphList->size)	//数组是从0开始算的,但是保存的size=num=输入的值(比如测试的这里是4)
+	printf("图的结构如下(邻接表):\n");
+	for (i = 0; i < graphList->size; i++)
 	{
 		tempNode = graphList->graphListArray[i].next;
-		//循环判断当前的顶点是否有邻接表,如果没有邻接表,则直接看下一个顶点,如此循环,直到找到有邻接表的顶点
-		for (int k = 0; k < graphList->size; k++)
+
+		//该顶点没有出边,直接看下一个顶点
+		if (tempNode == NULL)
 		{
-			if (!tempNode)
-			{
-				i++;
-				tempNode = graphList->graphListArray[i].next;
-			}
-			else
-				break;
+			continue;
 		}
-		printf("结点%d与结点%d有边相连,边的权值为%d;\n", i, tempNode->nodeno , tempNode->weight);
-		//遍历每一个数组内容的邻接表,全部输出出来
-		for (int j = 0; j < graphList->size; j++)
+
+		//遍历该顶点的整条邻接表,全部输出出来
+		while (tempNode != NULL)
 		{
-			if (tempNode->next != NULL)
-			{
-				tempNode = tempNode->next;
-				printf("结点%d与结点%d有边相连,边的权值为%d;\n", i, tempNode->nodeno, tempNode->weight);
-			}
-			else
-			{
-				break;
-			}
+			printf("结点%d与结点%d有边相连,边的权值为%d\n", i, tempNode->nodeno, tempNode->weight);
+			tempNode = tempNode->next;
 		}
-		i++;
 	}
 }

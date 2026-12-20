@@ -91,6 +91,8 @@ int eventEarliestTime(GraphList *graphList, int *earliestTime)
 		}
 	}//栈为空时结束循环
 
+	free(inPoint);	//释放入度数组的空间
+
 	//若图中所有顶点有未拓扑排序的,则代表排序失败
 	if (cnt != graphList->size)
 	{
@@ -185,6 +187,8 @@ int eventLatestTime(GraphInverseList *graphInverseList, int *latestTime)
 		}
 	}//栈为空时结束循环
 
+	free(outPoint);	//释放出度数组的空间
+
 	//若图中所有顶点有未拓扑排序的,则代表排序失败
 	if (cnt != graphInverseList->size)
 	{
@@ -247,6 +251,22 @@ void criticalPath(GraphList *graphList, GraphInverseList *graphInverseList)
 
 	//初始化任务完成
 
+	printf("\n最早发生时间 ve: ");
+	for (i=0;i<graphList->size;i++)
+	{
+		printf("ve(%d)=%d ", i, earliestTime[i]);
+	}
+	printf("\n");
+
+	printf("最迟发生时间 vl: ");
+	for (i=0;i<graphInverseList->size;i++)
+	{
+		printf("vl(%d)=%d ", i, latestTime[i]);
+	}
+	printf("\n");
+
+	printf("\n关键路径上的活动(时间余量为 0):\n");
+
 	//遍历每条边,求每个活动的最早开始时间和最晚开始时间,并进行对比
 	//相等即为关键路径上的边,也就是两者时间余量为0
 	for (i=0;i<graphList->size;i++)
@@ -260,9 +280,15 @@ void criticalPath(GraphList *graphList, GraphInverseList *graphInverseList)
 
 			if (activityEarliestTime == activityLatestTime)
 			{
-				printf("<v%2d,v%2d>", i, tempNode->nodeno);
+				printf("<v%2d,v%2d>  最早开始=%2d  最晚开始=%2d  权值=%2d\n",
+					i, tempNode->nodeno, activityEarliestTime, activityLatestTime, tempNode->weight);
 			}
 			tempNode = tempNode->next;
 		}
 	}
+
+	printf("\n项目最短工期 = %d\n", max);
+
+	free(earliestTime);	//释放最早发生时间数组
+	free(latestTime);	//释放最迟发生时间数组
 }//O(n+1)

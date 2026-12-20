@@ -108,7 +108,7 @@ C:<br>
 [TopologicalSort](https://github.com/CyberYui/DataStructures/tree/master/C/Graph/TopologicalSort)<br>
 
 **关键路径 (已修复):**<br>
-[CriticalPath](https://github.com/CyberYui/DataStructures/tree/master/C/Graph/CriticalPath(Need_Fix))<br>
+[CriticalPath](https://github.com/CyberYui/DataStructures/tree/master/C/Graph/CriticalPath)<br>
 
 **字典 (跳表):**<br>
 [SkipList](https://github.com/CyberYui/DataStructures/tree/master/C/Dictionary/SkipList)<br>
@@ -164,7 +164,7 @@ DataStructures/
 │   │   ├── GraphPrim/              # 最小生成树 Prim（已修复）
 │   │   ├── GraphKruskal/           # 最小生成树 Kruskal
 │   │   ├── TopologicalSort/        # 拓扑排序
-│   │   └── CriticalPath(Need_Fix)/ # 关键路径（已修复）
+│   │   └── CriticalPath/           # 关键路径（已修复）
 │   └── Dictionary/                 # 字典
 │       └── SkipList/               # 跳表
 │
@@ -224,15 +224,22 @@ DataStructures/
    - 修复为：`malloc(sizeof(int) * graphMatrix->size)`（`component`、`distance`、`neighbor` 三处）
    - 同时修复了找最小距离时 `v` 和 `min` 的更新逻辑：将两者更新放在同一 `if` 块内，避免只更新 `min` 而不更新 `v`
 
-2. **`C/Graph/CriticalPath(Need_Fix)/criticalpath.c` - 关键路径最迟发生时间计算逻辑错误**
+2. **`C/Graph/CriticalPath/criticalpath.c` - 关键路径最迟发生时间计算逻辑错误**
    - `eventLatestTime()` 函数中，最迟发生时间应取"最小值减去权值"，而非"最大值加上权值"
    - 修复：将 `<` 改为 `>`，`+` 改为 `-`，即：`if (latestTime[...] > latestTime[nodeNum] - weight)`
 
-3. **`C++/MyMapModel/MapAdvPrim.cpp` - 析构函数内存泄漏**
+3. **`C/Graph/CriticalPath/` - 关键路径程序的实现细节修复（2026-12-20）**
+   - `WriteGraph()` / `WriteInverseGraph()` 在跳过空邻接表顶点时用 `i++` 后直接下标，最后一个顶点没有出边时 `i` 会等于 `size` 造成数组越界，且 `tempNode` 为 `NULL` 时仍被解引用
+   - 修复：改为 `for (i = 0; i < size; i++) { if (tempNode == NULL) continue; while (tempNode != NULL) { ... } }`，不再手工移动 `i`
+   - `main()` 原来要求把同一份图输入两遍（`ReadGraph` 一次、`ReadInverseGraph` 一次），输错一次就静默算错；新增 `BuildInverseGraph()` 从邻接表派生逆邻接表，图只需输入一次
+   - `criticalPath()` 的 `printf` 补上换行与活动权值，并补 `free()` 释放 `inPoint` / `outPoint` / `earliestTime` / `latestTime`
+   - 验证：MSVC 2022 编译通过，测试数据输出 `ve=[0,14,39,56,85,36,73,98]`、`vl=[0,14,39,61,85,38,73,98]`，关键路径 `<v0,v1> → <v1,v2> → <v2,v6> → <v6,v4> → <v4,v7>`，工期 98
+
+4. **`C++/MyMapModel/MapAdvPrim.cpp` - 析构函数内存泄漏**
    - 构造函数中 `new Edge[m_iCapacity - 1]` 分配的 `m_pEdge` 在析构函数中未释放
    - 修复：在析构函数中补充 `delete[] m_pEdge`
 
-4. **`C++/MyTreeModel/TreeBasic.cpp` - `AddNode()` 中地址比较逻辑错误**
+5. **`C++/MyTreeModel/TreeBasic.cpp` - `AddNode()` 中地址比较逻辑错误**
    - `&m_pTree[nodeIndex] == 0` 永远为假（数组元素地址不可能为 0）
    - 修复：改为 `m_pTree[nodeIndex] == 0`，正确检查元素值是否为 0
 
@@ -259,7 +266,6 @@ DataStructures/
 ## 已知限制 / Known Limitations
 
 - 部分 C 文件使用了 `scanf_s`（MSVC 专用），在 Linux/gcc 下编译需将其替换为 `scanf`
-- C/Graph/CriticalPath 目录名称保留了原有的 `(Need_Fix)` 后缀，实际 bug 已修复
 - C++ 端图实现（MyMapModel）目前仅有邻接矩阵实现，暂无邻接表版本
 
 ---
@@ -393,7 +399,7 @@ A simple project of create a Huffman Tree:<br>
 [GraphPrim](https://github.com/CyberYui/DataStructures/tree/master/C/Graph/GraphPrim)<br>
 [GraphKruskal](https://github.com/CyberYui/DataStructures/tree/master/C/Graph/GraphKruskal)<br>
 [TopologicalSort](https://github.com/CyberYui/DataStructures/tree/master/C/Graph/TopologicalSort)<br>
-[CriticalPath(Fixed)](https://github.com/CyberYui/DataStructures/tree/master/C/Graph/CriticalPath(Need_Fix))<br>
+[CriticalPath(Fixed)](https://github.com/CyberYui/DataStructures/tree/master/C/Graph/CriticalPath)<br>
 
 **Dictionary:**<br>
 [SkipList](https://github.com/CyberYui/DataStructures/tree/master/C/Dictionary/SkipList)<br>

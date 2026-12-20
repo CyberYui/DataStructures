@@ -68,43 +68,56 @@ void ReadInverseGraph(GraphInverseList* graphInverseList)
 /****************************************************************/
 void WriteInverseGraph(GraphInverseList *graphInverseList)
 {
-	int i = 0;
-	GraphInverseListNode *tempNode = NULL;	//申请临时结点用于数据传输
+	int i = 0;	//用于循环体的计数器
+	GraphInverseListNode *tempNode = NULL;	//指向当前逆邻接表结点的临时指针
 
-	tempNode = (GraphInverseListNode *)malloc(sizeof(GraphInverseListNode));
-	tempNode->next = NULL;
-	tempNode->weight = 0;
-	tempNode->nodeno = 0;
-
-	printf("图的结构如下:\n");
-	while (i < graphInverseList->size)	//数组是从0开始算的,但是保存的size=num=输入的值(比如测试的这里是4)
+	printf("图的结构如下(逆邻接表):\n");
+	for (i = 0; i < graphInverseList->size; i++)
 	{
 		tempNode = graphInverseList->graphInverseListArray[i].next;
-		//循环判断当前的顶点是否有邻接表,如果没有邻接表,则直接看下一个顶点,如此循环,直到找到有邻接表的顶点
-		for (int k = 0; k < graphInverseList->size; k++)
+
+		//该顶点没有入边,直接看下一个顶点
+		if (tempNode == NULL)
 		{
-			if (!tempNode)
-			{
-				i++;
-				tempNode = graphInverseList->graphInverseListArray[i].next;
-			}
-			else
-				break;
+			continue;
 		}
-		printf("结点%d与结点%d有边相连,边的权值为%d;\n", i, tempNode->nodeno, tempNode->weight);
-		//遍历每一个数组内容的邻接表,全部输出出来
-		for (int j = 0; j < graphInverseList->size; j++)
+
+		//遍历该顶点的整条逆邻接表,全部输出出来
+		while (tempNode != NULL)
 		{
-			if (tempNode->next != NULL)
-			{
-				tempNode = tempNode->next;
-				printf("结点%d与结点%d有边相连,边的权值为%d;\n", i, tempNode->nodeno, tempNode->weight);
-			}
-			else
-			{
-				break;
-			}
+			//逆邻接表里存的是前驱顶点,tempNode->nodeno 是这条边的起点
+			printf("结点%d与结点%d有边相连,边的权值为%d\n", tempNode->nodeno, i, tempNode->weight);
+			tempNode = tempNode->next;
 		}
-		i++;
+	}
+}
+
+/****************************************************************/
+/* void BuildInverseGraph(GraphInverseList*, GraphList*)		*/
+/* 功能:由邻接表派生逆邻接表(这样图只需要输入一次)			*/
+/* 输入参数graphInverseList:已经初始化好的空逆邻接表			*/
+/* 输入参数graphList:已经读入数据的邻接表						*/
+/* 返回值:无													*/
+/* 修改日期:2026-12-20										*/
+/****************************************************************/
+void BuildInverseGraph(GraphInverseList *graphInverseList, GraphList *graphList)
+{
+	int i = 0;	//用于循环体的计数器
+	GraphListNode *edge = NULL;	//邻接表里的边
+	GraphInverseListNode *inverseEdge = NULL;	//逆邻接表里的新结点
+
+	for (i = 0; i < graphList->size && i < graphInverseList->size; i++)
+	{
+		edge = graphList->graphListArray[i].next;
+		while (edge != NULL)
+		{
+			//把 i 作为 edge->nodeno 的前驱,头插到对应顶点的逆邻接表里
+			inverseEdge = (GraphInverseListNode *)malloc(sizeof(GraphInverseListNode));
+			inverseEdge->nodeno = i;
+			inverseEdge->weight = edge->weight;
+			inverseEdge->next = graphInverseList->graphInverseListArray[edge->nodeno].next;
+			graphInverseList->graphInverseListArray[edge->nodeno].next = inverseEdge;
+			edge = edge->next;
+		}
 	}
 }
